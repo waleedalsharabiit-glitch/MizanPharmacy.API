@@ -1,0 +1,34 @@
+### 1 - إضافة مورد جديد - وليد
+POST https://localhost:7215/api/suppliers
+Content-Type: application/json
+
+{
+  "name": "وليد - مورد أدوية",
+  "phone": "734705920",
+  "address": "عدن",
+  "email": "waleed@gmail.com"
+}
+
+### 2 - البحث عن وليد
+GET https://localhost:7215/api/suppliers/search?searchText=وليد
+
+### 3 - البحث بالجوال
+GET https://localhost:7215/api/suppliers/search?searchText=777123456
+
+### 4 - تعديل المورد رقم 1
+PUT https://localhost:7215/api/suppliers/1
+Content-Type: application/json
+
+{
+  "name": "شركة أدوية الأمل - معدل",
+  "phone": "777123456",
+  "address": "عدن - المنصورة",
+  "email": "alamal@gmail.com"
+}
+
+### 5 - حذف المورد اللي أضفناه
+# أولاً شوف رقمه من نتيجة POST، مثلاً لو طلع 1005
+DELETE https://localhost:7215/api/suppliers/1005
+
+### 6 - تأكد انه انحذف - لازم يطلع 404
+GET https://localhost:7215/api/suppliers/1005
