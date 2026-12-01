@@ -1,35 +1,79 @@
-// هذا الملف هو Repository
-// وظيفته الوحيدة: التعامل مع قاعدة البيانات فقط
-// هو اللي يعمل SELECT و INSERT و UPDATE و DELETE
-// ما فيه أي منطق عمل، فقط يجلب البيانات ويحفظها
-// ليش نفصله؟ عشان لو غيرنا قاعدة البيانات من SQL Server لـ MySQL
-// نغير هذا الملف فقط، وباقي المشروع ما يتأثر
+// Repository حقيقي - يقرأ من جدول Suppliers في قاعدة Pharmacy
+// الأعمدة الحقيقية: SupplierID, SupplierName, Phone, Address, Email
 
+using Microsoft.Data.SqlClient;
 using MizanPharmacy.API.DTOs;
 
 namespace MizanPharmacy.API.Repositories
 {
     public class SupplierRepository
     {
-        // هذه دالة تجلب كل الموردين
-        // الآن البيانات وهمية، بعدين بنستبدلها بـ SQL حقيقي
-        public List<SupplierDto> GetAll()
+        private readonly string _connectionString;
+
+        public SupplierRepository(IConfiguration configuration)
         {
-            // هنا بعدين بيكون كود SQL مثل: SELECT Id, Name, Phone FROM Suppliers
-            return new List<SupplierDto>
-            {
-                new SupplierDto { Id = 1, Name = "أحمد - مورد أدوية", Phone = "777123456" },
-                new SupplierDto { Id = 2, Name = "محمد - مورد مستلزمات", Phone = "733987654" },
-                new SupplierDto { Id = 3, Name = "خالد - مورد أجهزة", Phone = "770111222" }
-            };
+            _connectionString = configuration.GetConnectionString("PharmacyDB")
+                ?? throw new InvalidOperationException("Connection string 'PharmacyDB' not found.");
         }
 
-        // هذه دالة تجلب مورد واحد برقمه
-        // نستخدمها لما يضغط المستخدم على مورد معين
+        // جلب كل الموردين من القاعدة الحقيقية
+        public List<SupplierDto> GetAll()
+        {
+            var suppliers = new List<SupplierDto>();
+
+            using var connection = new SqlConnection(_connectionString);
+
+            // هنا استخدمنا الاسماء الحقيقية من قاعدتك
+            // SupplierID as Id, SupplierName as Name عشان نطابق الـ DTO
+            using var command = new SqlCommand(
+                "SELECT SupplierID, SupplierName, Phone, Address, Email FROM Suppliers",
+                connection);
+
+            connection.Open();
+            using var reader = command.ExecuteReader();
+
+            while (reader.Read())
+            {
+                suppliers.Add(new SupplierDto
+                {
+                    Id = reader.GetInt32(0),
+                    Name = reader.GetString(1),
+                    Phone = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                    Address = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                    Email = reader.IsDBNull(4) ? string.Empty : reader.GetString(4)
+                });
+            }
+
+            return suppliers;
+        }
+
+        // جلب مورد واحد برقمه الحقيقي SupplierID
         public SupplierDto? GetById(int id)
         {
-            // نبحث في القائمة عن المورد اللي رقمه يساوي id
-            return GetAll().FirstOrDefault(s => s.Id == id);
+            using var connection = new SqlConnection(_connectionString);
+
+            using var command = new SqlCommand(
+                "SELECT SupplierID, SupplierName, Phone, Address, Email FROM Suppliers WHERE SupplierID = @Id",
+                connection);
+
+            command.Parameters.AddWithValue("@Id", id);
+
+            connection.Open();
+            using var reader = command.ExecuteReader();
+
+            if (reader.Read())
+            {
+                return new SupplierDto
+                {
+                    Id = reader.GetInt32(0),
+                    Name = reader.GetString(1),
+                    Phone = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                    Address = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                    Email = reader.IsDBNull(4) ? string.Empty : reader.GetString(4)
+                };
+            }
+
+            return null;
         }
     }
 }
