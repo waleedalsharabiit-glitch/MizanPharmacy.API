@@ -3,6 +3,7 @@
 ASP.NET Core 10 Web API لإدارة صيدلية ميزان - الموردين، الأدوية، المخزون، المبيعات.
 
 ## الهيكلية
+Controller -> Service -> Repository -> DTO
 
 ## التقنيات
 - ASP.NET Core 10
