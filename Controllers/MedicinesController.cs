@@ -13,13 +13,23 @@ namespace MizanPharmacy.API.Controllers
         {
             _service=service;
         }
-
+        
         [HttpGet]
         public async Task<ActionResult<List<MedicineDto>>> Get_All_Medicines()
         {
            var result = await _service.Get_ALL_Medicines();
            return Ok(result.Data);
             // return Ok(await _service.Get_ALL_Medicines());
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<int>> AddMedicine([FromBody]MedicineDto medicine)
+        {
+            var result=await _service.AddMedicine(medicine);
+            if(!result.IsSuccess)
+            return BadRequest(result.ErrorMessage);
+
+            return CreatedAtAction(nameof(Get_Medicine_By_Id),new{id=result.Data},new{Id=result.Data});
         }
 
         [HttpGet("{id}")]
@@ -37,9 +47,9 @@ return Ok(resp.Data);
         {
             if(!ModelState.IsValid)
             return BadRequest("the data is invalid");
-            var apdated=await _service.Update_Medicine(id,medicine);
-            if(!apdated.IsSuccess)
-            return BadRequest(apdated.ErrorMessage);
+            var updated=await _service.Update_Medicine(id,medicine);
+            if(!updated.IsSuccess)
+            return BadRequest(updated.ErrorMessage);
            
             return Ok("تم التعديل");
         }
@@ -59,22 +69,15 @@ return Ok(resp.Data);
         {
             var result=await _service.Search(text);
             if(!result.IsSuccess)
-             return BadRequest(result.ErrorMessage);
+             return BadRequest("لايوجد");
              
              return Ok(result.Data);
 
         }
-
-        [HttpPost]
-        public async Task<ActionResult<int>> ADD_MEDICINES([FromBody] MedicineDto medicine)
-        {
-            var result=await _service.AddMedicine(medicine);
-            if(!result.IsSuccess)
-            return BadRequest(result.ErrorMessage);
-
-            return CreatedAtAction(nameof(Get_Medicine_By_Id), new { id = result.Data }, new { Id = result.Data });
-
-        } 
-
     }
 }
+
+
+
+
+

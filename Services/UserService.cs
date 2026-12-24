@@ -98,95 +98,86 @@ namespace MizanPharmacy.API.Services
 
             return Result<bool>.Success(true);
         }
-
         public async Task<Result<bool>> DeleteUser(int id)
         {
-            var check = await _repository.GetUserById(id);
-            if (check == null)
-                return Result<bool>.Fail("هذا المستخدم غير موجود");
+            var result=await _repository.GetUserById(id);
+            if(result==null)
+            return Result<bool>.Fail("هذا المستخدم غير موجود");
 
-            var result = await _repository.DeleteUser(id);
-            if (!result)
-                return Result<bool>.Fail("لم تتم عملية الحذف");
+            bool deleted=await _repository.DeleteUser(id);
+            if(!deleted)
+            return Result<bool>.Fail("لم تتم عملية الحذف");
 
-            return Result<bool>.Success(true);
+            return Result<bool>.Success(deleted);
         }
 
+   
 
-        public async Task<Result<LoginResponseDto?>> Login(LoginDto login)
+        public async Task<Result<LoginResponseDto>> Login(LoginDto login)
         {
             if(string.IsNullOrWhiteSpace(login.Username))
-            return Result<LoginResponseDto?>.Fail("الاسم مطلوب");
+            return Result<LoginResponseDto>.Fail("اسم المستخدم مطلوب");
 
             if(string.IsNullOrEmpty(login.Password))
-            return Result<LoginResponseDto?>.Fail("الباسورد مطلوب");
+            return Result<LoginResponseDto>.Fail("الباسورد مطلوب");
 
-          var result= await _repository.GetUserByUsername(login.Username);
-          if(result==null)
-          return Result<LoginResponseDto?>.Fail("اسم المستخدم او كلمة السر غلط");
+            var result=await _repository.GetUserByUsername(login.Username);
+            if(result!=null)
+            return Result<LoginResponseDto>.Fail("اسم المستخدم او كلمة السر غلط");
 
+            if(!result.IsActive)
+            return Result<LoginResponseDto>.Fail("الحساب معطل");
 
-          if(!result.IsActive)
-          return Result<LoginResponseDto?>.Fail("الحساب معطل ");
+            var hashInput=HashPassword(login.Password);
+            if(hashInput!=login.Password)
+            return Result<LoginResponseDto>.Fail("الاسم او كلمة السر غلط");
 
-
-          var hashinput=HashPassword(login.Password);
-
-          if(hashinput!=result.Password)
-          return Result<LoginResponseDto?>.Fail("الاسم او كلمة المرور خطاء");
-
-          return Result<LoginResponseDto?>.Success(new LoginResponseDto
-          {
-              UserID=result.UserID,
-              Username=result.Username,
-              Role=result.Role,
-              IsActive=result.IsActive
-          });
+            return Result<LoginResponseDto>.Success(new LoginResponseDto
+            {
+                UserID=result.UserID,
+                Username=result.Username,
+                Role=result.Role,
+                IsActive=result.IsActive
+                
+            });
         }
-
 
         public async Task<Result<int>> Register(RegisterDto register)
         {
             if(string.IsNullOrWhiteSpace(register.FullName))
             return Result<int>.Fail("الاسم مطلوب");
-
+        
             if(string.IsNullOrWhiteSpace(register.Username))
             return Result<int>.Fail("اسم المستخدم مطلوب");
 
             if(string.IsNullOrWhiteSpace(register.Phone)||register.Phone.Length!=9||!register.Phone.StartsWith("7"))
-            return Result<int>.Fail("رقم الهاتف من 9 ارقام ويبدا ب 7");
+            return Result<int>.Fail("رقم الهاتف من 9 ارقام ويبدا برقم 7");
 
             var result=await _repository.GetUserByUsername(register.Username);
             if(result!=null)
-            return Result<int>.Fail("المستخدم موجود من قبل");
+            return Result<int>.Fail("هذا المستخدم موجود من قبل");
 
-            string hashPassword=HashPassword(register.Password);
+            string hashInput=HashPassword(register.Password);
 
             UserDto user=new UserDto
             {
-                FullName=register.FullName,
-                Username=register.Username,
-                Phone=register.Phone,
-                Password=hashPassword,
+                UserID=result.UserID,
+                Username=result.Username,
+                Password=hashInput,
                 Role="Cashier",
+                Phone=result.Phone,
                 IsActive=true
             };
 
             int newId=await _repository.AddUser(user);
             if(newId<=0)
-            return Result<int>.Fail("لم يتم اضافه المستخدم ");
+            return Result<int>.Fail("لم يتم انشاء المستخدم");
 
             return Result<int>.Success(newId);
 
+
         }
+
     }
 }
-
-
-
-
-
-
-
-
 

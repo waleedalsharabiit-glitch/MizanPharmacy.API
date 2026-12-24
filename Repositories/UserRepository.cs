@@ -95,13 +95,15 @@ namespace MizanPharmacy.API.Repositories
 
         public async Task<bool> DeleteUser(int id)
         {
-            using var conn = new SqlConnection(_connectionString);
-            using var cmd = new SqlCommand("DELETE_USER", conn);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@UserID", id);
+            using var conn=new SqlConnection(_connectionString);
+            using var cmd=new SqlCommand("DELETE_USER",conn);
+            cmd.CommandType=CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@UserID",id);
             await conn.OpenAsync();
-            return await cmd.ExecuteNonQueryAsync() > 0;
+            return await cmd.ExecuteNonQueryAsync()>0;
         }
+
+    
 
         public async Task<UserDto?> GetUserByUsername(string name)
         {
@@ -132,3 +134,4 @@ namespace MizanPharmacy.API.Repositories
 
     }
 }
+

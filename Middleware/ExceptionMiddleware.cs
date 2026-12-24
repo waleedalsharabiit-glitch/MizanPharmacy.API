@@ -2,7 +2,7 @@ namespace MizanPharmacy.API.Middleware
 {
 public class ExceptionMiddleware
 {
-    private readonly RequestDelegate _next;
+   private readonly RequestDelegate _next;
     public ExceptionMiddleware(RequestDelegate next)
     {
         _next=next;
@@ -16,13 +16,23 @@ public class ExceptionMiddleware
         }catch(Exception ex)
         {
             
-            context.Response.StatusCode=500;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                Message="حدث خطاء حاول مره اخرى"
-            });
+             context.Response.StatusCode=500;
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    Message="حدث خطاء حاول مره اخرى"
+                });
         }
     }
 
 }
 }
+
+
+
+
+
+
+
+
+
+

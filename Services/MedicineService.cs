@@ -47,31 +47,37 @@ namespace MizanPharmacy.API.Services
             return Result<bool>.Success(result);
 
         }
-
-        public async Task<Result<int>> AddMedicine(MedicineDto medicines)
+        public async Task<Result<int>> AddMedicine(MedicineDto medicine)
         {
-        if (string.IsNullOrWhiteSpace(medicines.MedicineName))
-        return Result<int>.Fail("اسم الدواء مطلوب");
+            if(string.IsNullOrWhiteSpace(medicine.MedicineName))
+            return Result<int>.Fail("اسم الدواء مطلوب");
 
-        if (medicines.Price <= 0)
-            return Result<int>.Fail("السعر لازم أكبر من صفر");
-    
-        if (medicines.ExpiryDate <= DateTime.Now)
+            if(medicine.Price<=medicine.CostPrice)
+            return Result<int>.Fail("سعر البيع يكون اكبر من سعر الشراء ");
+
+            if(medicine.Quantity<0)
+            return Result<int>.Fail("الكمية لاتكون بالسالب");
+
+            var result=await _repository.GetMedicineById(medicine.MedicineID);
+            if (result!=null)
+            return Result<int>.Fail("هذا الدواء موجود من قبل ");
+
+
+            if (medicine.ExpiryDate <= DateTime.Now)
             return Result<int>.Fail("تاريخ الانتهاء منتهي");
     
-        if (medicines.Quantity < 0)
-        return Result<int>.Fail("الكمية غلط");
 
-  
-      // لو الـ Procedure رجع 0 معناه فشل، مو null
-        int newId = await _repository.AddMedicine(medicines);
-        if (newId <= 0)
-        return Result<int>.Fail("لم تتم الاضافة");
-  
-        return Result<int>.Success(newId);
-  
-            
+
+            int newId=await _repository.AddMedicine(medicine);
+            if(newId<=0)
+            return Result<int>.Fail("لم تتم الاضافة");
+
+            return Result<int>.Success(newId);
+
+
         }
+
+ 
 
         public async Task<Result<bool>> Delete(int id)
         {

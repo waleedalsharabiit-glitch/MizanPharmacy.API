@@ -72,20 +72,20 @@ namespace MizanPharmacy.API.Controllers
             return Ok(result.Data);
         }
 
-
         [HttpPost("register")]
         public async Task<ActionResult<int>> Register([FromBody]RegisterDto register)
         {
-            if(!ModelState.IsValid)
-            return BadRequest(ModelState);
-            
+
             var result=await _service.Register(register);
             if(!result.IsSuccess)
             return BadRequest(result.ErrorMessage);
 
             return CreatedAtAction(nameof(GetUserById),new{id=result.Data},new{Id=result.Data});
-
         }
+
 
     }
 }
+
+
+
