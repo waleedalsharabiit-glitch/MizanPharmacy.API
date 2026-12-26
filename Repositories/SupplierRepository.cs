@@ -108,33 +108,34 @@ namespace MizanPharmacy.API.Repositories
         }
 
         // DELETE_SUPPLIER
-        public async Task<bool> Delete(int id)
+        public async Task<bool>Delete(int id)
         {
-            using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand("DELETE_SUPPLIER", connection);
-            command.CommandType = CommandType.StoredProcedure;
-            command.Parameters.AddWithValue("@SupplierID", id);
-            await connection.OpenAsync();
-            return await command.ExecuteNonQueryAsync() > 0;
+            using var conn=new SqlConnection(_connectionString);
+            using var cmd=new SqlCommand("DELETE_SUPPLIER",conn);
+            cmd.CommandType=CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@SupplierID",id);
+            await conn.OpenAsync();
+            return await cmd.ExecuteNonQueryAsync()>0;
         }
+       
 
         // SEARCH_SUPPLIERS
-        public async Task<List<SupplierDto>> Search(string searchText)
+        public async Task<List<SupplierDto>>Search(string searchText)
         {
-            var suppliers = new List<SupplierDto>();
-            using var connection = new SqlConnection(_connectionString);
-            using var command = new SqlCommand("SEARCH_SUPPLIERS", connection);
-            command.CommandType = CommandType.StoredProcedure;
-
-            command.Parameters.AddWithValue("@SearchText", searchText);
-
-            await connection.OpenAsync();
-            using var reader = await command.ExecuteReaderAsync();
+            var suppliers=new List<SupplierDto>();
+            using var conn=new SqlConnection(_connectionString);
+            using var cmd=new SqlCommand("SEARCH_SUPPLIERS",conn);
+            cmd.CommandType=CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@SearchText",searchText);
+            await conn.OpenAsync();
+            using var reader=await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
             {
                 suppliers.Add(MapFromReader(reader));
             }
             return suppliers;
+
         }
-    }
 }
+}
+

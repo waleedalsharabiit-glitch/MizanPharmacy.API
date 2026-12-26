@@ -17,19 +17,19 @@ builder.Services.AddScoped<MizanPharmacy.API.Services.CustomerService>();
 builder.Services.AddScoped<MizanPharmacy.API.Repositories.MedicineRepository>();
 builder.Services.AddScoped<MizanPharmacy.API.Services.MedicineService>();
 
-builder.Services.AddScoped<MizanPharmacy.API.Repositories.PosRepository>();
-builder.Services.AddScoped<MizanPharmacy.API.Services.PosService>();
+// builder.Services.AddScoped<MizanPharmacy.API.Repositories.PosRepository>();
+// builder.Services.AddScoped<MizanPharmacy.API.Services.PosService>();
 
 
 builder.Services.AddScoped<MizanPharmacy.API.Repositories.UserRepository>();
 builder.Services.AddScoped<MizanPharmacy.API.Services.UserService>();
 
 
-builder.Services.AddScoped<MizanPharmacy.API.Repositories.DashboardRepository>();
-builder.Services.AddScoped<MizanPharmacy.API.Services.DashboardService>();
+// builder.Services.AddScoped<MizanPharmacy.API.Repositories.DashboardRepository>();
+// builder.Services.AddScoped<MizanPharmacy.API.Services.DashboardService>();
 
-builder.Services.AddScoped<MizanPharmacy.API.Repositories.PurchasesRepository>();
-builder.Services.AddScoped<MizanPharmacy.API.Services.PurchasesService>();
+// builder.Services.AddScoped<MizanPharmacy.API.Repositories.PurchasesRepository>();
+// builder.Services.AddScoped<MizanPharmacy.API.Services.PurchasesService>();
 
 
 var app = builder.Build();

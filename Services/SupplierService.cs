@@ -61,30 +61,35 @@ public async Task<Result<bool>> Update(int id, SupplierDto supplier)
 
 }
 
+
 // حذف مورد
-public async Task<Result<bool>> Delete(int id)
-{
-    var res=await _repository.GetById(id);
-    if(res==null)
-    return Result<bool>.Fail("هذا المورد غير موجود حتى تحذفة");
+     public async Task<Result<bool>> Delete(int id)
+        {
+            var response=await _repository.GetById(id);
+            if(response==null)
+            return Result<bool>.Fail("هذا المورد غير موجود");
+            var result=await _repository.Delete(id);
+            if(!result)
+            return Result<bool>.Fail("لم يتم الحذف");
 
-    var result=await _repository.Delete(id);
-    if(!result)
-    return Result<bool>.Fail("لم يتم الحذف");
+            return Result<bool>.Success(result);
 
-    return Result<bool>.Success(result);
-}
+        }
+
       
       // البحث
-    public async Task<Result<List<SupplierDto>>> Search(string searchText)
-      {
-          if(string.IsNullOrWhiteSpace(searchText))
-          return Result<List<SupplierDto>>.Fail("لايوجد نص لليحث");
-      
-          var result=await _repository.Search(searchText);
-          return Result<List<SupplierDto>>.Success(result);
-      
-          
-      }
+      public async Task<Result<List<SupplierDto>>> Search(string SearchText)
+        {
+            if(string.IsNullOrWhiteSpace(SearchText))
+            return Result<List<SupplierDto>>.Fail("searchText is not found");
+
+            var result=await _repository.Search(SearchText);
+            return Result<List<SupplierDto>>.Success(result);
+
+        }
+  
     }
 }
+
+
+
